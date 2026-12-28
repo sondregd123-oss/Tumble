@@ -26,7 +26,7 @@ mkdir -p "$MODS/tumble/native" "$MODS/starter"
     -I"$SRC/build/deps/stb" -I"$SRC/tools/build/third_party/rapidxml" -isystem "$SRC/build/deps/boost" \
     -isystem "$SRC/build/deps/lua" -isystem "$SRC/build/deps/zlib" -isystem "$SRC/source/platform/pc/compat/win32" -isystem "$B/wut-types" \
     -O2 -std=gnu++11 -fsigned-char -ffunction-sections -fdata-sections -fno-omit-frame-pointer -fshort-wchar \
-    -frtti -fno-exceptions -fno-threadsafe-statics -Wno-c++11-narrowing -fno-delete-null-pointer-checks -w \
+    -frtti -fno-exceptions -fno-access-control -fno-threadsafe-statics -Wno-c++11-narrowing -fno-delete-null-pointer-checks -w \
     -ffile-prefix-map="$SRC"=. -ffile-prefix-map="$HERE"=. -ffile-prefix-map="$B"=. -ffile-prefix-map="$M"=. \
     -static -shared -Wl,--image-base=0x30000000 -Wl,--disable-high-entropy-va \
     "$HERE/Tumble.cpp" "$B/tumble-abi.cpp" "$SDK/libpcgame.a" -o "$MODS/tumble/native/win64.dll"

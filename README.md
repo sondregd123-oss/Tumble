@@ -28,7 +28,7 @@ Tumble contains a DLL, and Lua mods can come with DLLs of their own. Only instal
 
 | Tumble | LegacyEX |
 |---|---|
-| 1.1.1 | The `v0.1.2` release as updated on 27 December 2026 (content version `27f5a6a254fd9736`) |
+| 1.1.1 to 1.1.3 | The `v0.1.2` release as updated on 27 December 2026 (content version `27f5a6a254fd9736`) |
 
 The DLL only loads in the game version it was built for. After a game update it may need building again.
 
@@ -72,7 +72,7 @@ Look in `latest.log`, next to `Minecraft.Client.exe`.
 ## Build it yourself
 
 You need the Android NDK's clang, a MinGW-w64 GCC, and the LegacyEX source and native SDK of the exact game version.
-Tumble 1.1.1 was built from LegacyEX commit `b58942f`.
+Tumble 1.1.3 was built from LegacyEX commit `b58942f`.
 
 ```sh
 SDK=<native SDK folder> SRC=<LegacyEX source> OUT=out sh tumble-mod/build.sh

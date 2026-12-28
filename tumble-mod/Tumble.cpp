@@ -15,11 +15,15 @@
 #include <vector>
 
 #include "game/client/audio/SoundEvents.hpp"
+#include "game/client/render/ItemInHandRenderer.hpp"
+#include "game/client/render/TextureAtlas.hpp"
+#include "game/client/render/TextureAtlasSprite.hpp"
 #include "game/core/CConsoleMinecraftApp.hpp"
 #include "game/core/ConsoleUIController.hpp"
 #include "game/core/DamageSource.hpp"
 #include "game/core/EquipmentSlot.hpp"
 #include "game/core/GameMode.hpp"
+#include "game/core/GlStateManager.hpp"
 #include "game/core/Minecraft.hpp"
 #include "game/core/StringIds.hpp"
 #include "game/data/CompoundTag.hpp"
@@ -53,6 +57,7 @@
 #include "platform/pc/PcModContent.hpp"
 #include "platform/pc/PcMods.hpp"
 #include "platform/pc/PcScriptsInternal.hpp"
+#include "platform/pc/PcUpdate114.hpp"
 
 extern ConsoleUIController gConsoleUIController;
 
@@ -917,6 +922,54 @@ void HelpPress(UIScene_HelpAndOptionsMenu* self, int control, int child)
     else
         s_helpPress(self, control, child);
 }
+
+// The game turns each texture's place in the sheet into whole pixels by cutting off the fraction. With the rows mods add,
+// 160 can come out as 159.9999, and that texture is one pixel off: go a hair over, the exact place is worked out next.
+void (*s_addModSprites)(TextureAtlas*) = 0;
+void AddModSprites(TextureAtlas* self)
+{
+    s_addModSprites(self);
+    for (boost::unordered_map<std::wstring, TextureAtlasSprite*>::iterator it = self->mSprites.begin();
+         it != self->mSprites.end(); ++it)
+    {
+        it->second->mV0 += 0.00001f;
+        it->second->mV1 += 0.00001f;
+    }
+}
+
+// Item icons are shapes made once for the sheets' own height (39 and 18 rows; 34 and 17 without the 1.14 update). In the
+// taller sheets mods make, they reach into the texture below: squeeze them back. Set from scratch, so two mods can do it.
+struct Icon { float u, v, scale; } s_icon = {0.0f, 0.0f, 0.0f}; // scale 0: not drawing one
+unsigned long long (*s_renderItem3D)(ItemInHandRenderer*, Tesselator*, float, float, float, float, int, int, float,
+                                     ItemInHandRenderer::eItemRenderMode);
+unsigned long long RenderItem3D(ItemInHandRenderer* self, Tesselator* t, float u0, float v0, float u1, float v1, int width,
+                                int height, float depth, ItemInHandRenderer::eItemRenderMode mode)
+{
+    const bool blocks = mode == ItemInHandRenderer::ITEM_RENDER_MODE_NONE || mode == ItemInHandRenderer::ITEM_RENDER_MODE_GUI;
+    const bool items = mode == ItemInHandRenderer::ITEM_RENDER_MODE_3D || mode == ItemInHandRenderer::ITEM_RENDER_MODE_FLAT;
+    if ((blocks || items) && height > 0)
+    {
+        const int rows = PcUpdate114Enabled() ? (blocks ? 39 : 18) : (blocks ? 34 : 17);
+        s_icon.u = u0;
+        s_icon.v = v0;
+        s_icon.scale = rows * (width / 16) / (float)height;
+    }
+    const unsigned long long result = s_renderItem3D(self, t, u0, v0, u1, v1, width, height, depth, mode);
+    s_icon.scale = 0.0f;
+    return result;
+}
+
+void (*s_callList)(int);
+void CallList(int list)
+{
+    if (s_icon.scale != 0.0f) // between the game's own translate and the shape, in the texture matrix
+    {
+        GlStateManager::loadIdentity();
+        GlStateManager::translatef(s_icon.u, s_icon.v, 0.0f);
+        GlStateManager::scalef(1.0f, s_icon.scale, 1.0f);
+    }
+    s_callList(list);
+}
 }
 
 
@@ -941,6 +994,9 @@ extern "C" __declspec(dllexport) int PcNativeModRegister(const PcNativeRegister*
         {"ItemEntity::tick", (void*)&TickDrop, &s_tickDrop},
         {"UIScene::removeControl", (void*)&RemoveControl, &s_removeControl},
         {"UIScene_HelpAndOptionsMenu::handlePress", (void*)&HelpPress, &s_helpPress},
+        {"TextureAtlas::AddModSprites", (void*)&AddModSprites, &s_addModSprites},
+        {"ItemInHandRenderer::renderItem3D", (void*)&RenderItem3D, &s_renderItem3D},
+        {"GlStateManager::callList", (void*)&CallList, &s_callList},
     };
     for (size_t i = 0; i < sizeof(hooks) / sizeof(hooks[0]); ++i)
         if (!reg->hookFunction(hooks[i].name, hooks[i].replacement, static_cast<void**>(hooks[i].original)))
