@@ -151,8 +151,6 @@ tumble.fireproof{"ruby", "ruby_sword"}
 - `tumble.upgrade`: adds the recipe `from` + `with` = `to`, and the new item keeps enchantments, name and wear.
 - `tumble.fireproof`: dropped items that do not burn and float in lava.
 
-[netherite-mod](netherite-mod/scripts/content.lua) is a full example.
-
 ## Native mods
 
 For new mobs, effects, enchantments, structures, saved data or changes to vanilla behaviour, write C++ against

@@ -1,8 +1,0 @@
-{
-  "id": "netherite",
-  "name": "Netherite",
-  "version": "2.0",
-  "description": "Ancient debris, netherite tools and armour. Needs Tumble.",
-  "side": "both",
-  "api": 2
-}

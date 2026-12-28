@@ -919,9 +919,6 @@ void HelpPress(UIScene_HelpAndOptionsMenu* self, int control, int child)
 }
 }
 
-#ifdef TUMBLE_TEST
-#include "TumbleTest.inc"
-#endif
 
 extern "C" __declspec(dllexport) int PcNativeModRegister(const PcNativeRegister* reg)
 {
@@ -961,8 +958,5 @@ PC_NATIVE_MOD_RECORD
     s_turnOff = PcModContentAddName("Turn off");
     ListMods();
     s_screen = host->addScreen(MakeModsScreen, 0);
-#ifdef TUMBLE_TEST
-    StartTest();
-#endif
     return 0;
 }

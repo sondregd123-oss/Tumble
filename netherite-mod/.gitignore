@@ -1,3 +1,0 @@
-# the game build folder; the textures start from the game's own art, so keep them out of git
-dist/
-textures/

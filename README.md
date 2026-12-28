@@ -55,11 +55,8 @@ content.recipe{result = "ruby_sword", pattern = {"R", "R", "S"}, key = {R = "rub
 ```
 
 **[MODDING.md](MODDING.md) is the full documentation**: folder layout, `mod.json`, every event and function, and native
-mods. Two examples to copy from:
-
-- [Starter mod](tools/pc/lua-example/starter): on-screen text, commands and a smelting recipe. It comes with
-  `Tumble.zip`, turned off.
-- [Netherite](netherite-mod/scripts/content.lua): an ore, tools, armour and upgrades. Its pictures are not included.
+mods. To start from an example, copy the [starter mod](tools/pc/lua-example/starter): on-screen text, commands and a
+smelting recipe. It comes with `Tumble.zip`, turned off.
 
 ## If something goes wrong
 
