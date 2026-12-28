@@ -1,0 +1,2 @@
+# built files; the zip holds textures that start from the game's own art, so keep it out of git
+dist/

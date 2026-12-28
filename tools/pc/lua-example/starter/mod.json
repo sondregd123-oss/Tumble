@@ -1,0 +1,8 @@
+{
+  "id": "starter",
+  "name": "Starter Mod",
+  "version": "1.0",
+  "description": "A small Lua mod to copy and change.",
+  "side": "both",
+  "api": 2
+}
