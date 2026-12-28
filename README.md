@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.png" alt="Tumble logo" width="320"></p>
+
 # Tumble
 
 A modding framework for [LegacyEX](https://github.com/Xymifun/LegacyEX-PC) on Windows. It installs on an unmodified copy
